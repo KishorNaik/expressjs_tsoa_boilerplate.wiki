@@ -78,5 +78,120 @@ export class CreateUserResponseDto {
 // #endregion
 ```
 
-## Services
+## 🧠 Services
+Service classes encapsulate business logic in a modular, testable, and reusable way. In this boilerplate, we encourage every service to follow:
+* ✅ Single Responsibility Principle — one class, one purpose
+* ✅ Interface Segregation Principle — lean, purpose-specific interfaces
+* ✅ Exception-safe design — using `nenverthrow`'s `Result` object instead of throwing errors
 
+### 📦 Why Use Services?
+Services isolate business logic from controllers and endpoints. This separation:
+* ✅ Keeps your codebase clean and maintainable
+* ✅ Makes logic reusable across endpoints, workers, and tests
+* ✅ Improves testability and mocking
+* ✅ Encourages clear contracts and predictable behavior
+
+### 🧩 Structure & Interfaces
+To enforce interface segregation, we provide a set of generic service interfaces via the `@kishornaik/utils` package:
+```typescript
+export interface IServiceHandlerAsync<TParams, TResult> {
+	handleAsync(params: TParams): Promise<Result<TResult, ResultError>>;
+}
+
+export interface IServiceHandlerNoParamsAsync<TResult> {
+	handleAsync(): Promise<Result<TResult, ResultError>>;
+}
+
+export interface IServiceHandlerVoidAsync<TParams> {
+	handleAsync(params: TParams): Promise<Result<VoidResult, ResultError>>;
+}
+
+export interface IServiceHandlerNoParamsVoidAsync {
+	handleAsync(): Promise<Result<VoidResult, ResultError>>;
+}
+
+export interface IServiceHandler<TParams, TResult> {
+	handle(params: TParams): Result<TResult, ResultError>;
+}
+
+export interface IServiceHandlerVoid<TParams> {
+	handle(params: TParams): Result<VoidResult, ResultError>;
+}
+
+export interface IServiceHandlerNoParams<TResult> {
+	handle(): Result<TResult, ResultError>;
+}
+
+export interface IServiceHandlerNoParamsVoid {
+	handle(): Result<VoidResult, ResultError>;
+}
+
+```
+📌 These interfaces help define clear functional signatures and enforce consistent service patterns.
+
+### 🧪 Sample Service Class
+Here’s a sample implementation using `IServiceHandlerAsync`:
+
+👉 https://github.com/KishorNaik/expressjs_tsoa_boilerplate/blob/main/src/modules/users/apps/features/v1/createUser/services/db/index.ts
+```typescript
+import {
+	ExceptionsWrapper,
+	GuardWrapper,
+	IServiceHandlerAsync,
+	Result,
+	ResultError,
+	ResultFactory,
+	sealed,
+	Service,
+	StatusCodes,
+} from '@kishornaik/utils';
+import { CreateUserRequestDto, CreateUserResponseDto } from '../../contract';
+
+export interface ICreateUserDbServiceParameters {
+	request: CreateUserRequestDto;
+	password: {
+		hash: string;
+		salt: string;
+	};
+}
+
+export interface ICreateUserDbService
+	extends IServiceHandlerAsync<ICreateUserDbServiceParameters, CreateUserResponseDto> {}
+
+@sealed
+@Service()
+export class CreateUserDbService implements ICreateUserDbService {
+	public async handleAsync(
+		params: ICreateUserDbServiceParameters
+	): Promise<Result<CreateUserResponseDto, ResultError>> {
+		return await ExceptionsWrapper.tryCatchResultAsync(async () => {
+			// Guard
+			const guardResult = new GuardWrapper()
+				.check(params, `params`)
+				.check(params.request, `request`)
+				.check(params.password, `password`)
+				.check(params.password.hash, `password.hash`)
+				.check(params.password.salt, `password.salt`)
+				.validate();
+			if (guardResult?.isErr())
+				return ResultFactory.error(StatusCodes.BAD_REQUEST, guardResult.error.message);
+
+			// Db Code
+			//........
+
+			// Result
+			const result: CreateUserResponseDto = new CreateUserResponseDto();
+			result.identifier = crypto.randomUUID().toString();
+
+			return ResultFactory.success(result);
+		});
+	}
+}
+
+```
+🔍 Key Concepts
+* @sealed: prevents runtime inheritance of the class
+* @Service(): registers the class with `typedi` for dependency injection
+* GuardWrapper: validates input objects to avoid null/undefined errors
+* ExceptionsWrapper.tryCatchResultAsync(): wraps logic in a safe result object
+* ResultFactory.error() / ResultFactory.success: standardizes success and error responses by using the `Result` Object.
