@@ -190,8 +190,8 @@ export class CreateUserDbService implements ICreateUserDbService {
 
 ```
 🔍 Key Concepts
-* @sealed: prevents runtime inheritance of the class
-* @Service(): registers the class with `typedi` for dependency injection
-* GuardWrapper: validates input objects to avoid null/undefined errors
-* ExceptionsWrapper.tryCatchResultAsync(): wraps logic in a safe result object
-* ResultFactory.error() / ResultFactory.success: standardizes success and error responses by using the `Result` Object.
+* _**@sealed**_: prevents runtime inheritance of the class
+* _**@Service()**_: registers the class with `typedi` for dependency injection
+* _**GuardWrapper**_: validates input objects to avoid null/undefined errors
+* _**ExceptionsWrapper.tryCatchResultAsync()**_: wraps logic in a safe result object
+* _**ResultFactory.error() / ResultFactory.success**_: standardizes success and error responses by using the `Result` Object.
