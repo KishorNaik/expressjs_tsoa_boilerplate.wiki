@@ -36,7 +36,9 @@ Example:
 This keeps your middleware logic modular, discoverable, and easy to maintain.
 
 * _**listen()**_
+
 Executes custom logic after the server starts listening. Ideal for initializing background services, schedulers, or health checks.
+
 ```typescript
 .listen(async (app) => {
   await someService.initialize();
@@ -44,7 +46,9 @@ Executes custom logic after the server starts listening. Ideal for initializing 
 ```
 
 * _**gracefulShutdown()**_
+
 Defines cleanup tasks to run after the server shuts down. Useful for releasing resources, stopping workers, or flushing logs.
+
 ```typescript
 .gracefulShutdown(async () => {
   await someCleanupService.flush();
