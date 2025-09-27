@@ -23,6 +23,7 @@ Some base middlewares are already configured inside this function.
 If you want to add custom or third-party middlewares, we encourage you to place them inside the following directory:
 👉 : https://github.com/KishorNaik/expressjs_tsoa_boilerplate/tree/main/src/middlewares
 
+Then register them inside the `initializeMiddlewares()` callback like so:
 
 Example:
 ```typescript
