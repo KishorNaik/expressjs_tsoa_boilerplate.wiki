@@ -1,5 +1,3 @@
-# 🚀 Bootstrap
-
 The `server.ts` file serves as the main entry point for the application. It orchestrates the startup sequence by initializing core services, middleware, routes, and background workers — all through a fluent, modular App class.
 
 ## 📦 File Location
