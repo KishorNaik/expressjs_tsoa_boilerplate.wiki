@@ -195,3 +195,245 @@ export class CreateUserDbService implements ICreateUserDbService {
 * _**GuardWrapper**_: validates input objects to avoid null/undefined errors
 * _**ExceptionsWrapper.tryCatchResultAsync()**_: wraps logic in a safe result object
 * _**ResultFactory.error() / ResultFactory.success**_: standardizes success and error responses by using the `Result` Object.
+
+## 🚪 Endpoint
+Endpoints define the public API surface of each feature. In this boilerplate, every feature is allowed only one endpoint class, adhering strictly to the Single Responsibility Principle.
+Each endpoint is implemented using TSOA, which generates type-safe Express routes and Swagger documentation from annotated TypeScript classes.
+
+### 🧩 Structure
+Endpoints live inside the `endpoint/`  folder of a feature and are implemented in an `index.ts` file:
+apps/features/v1/createUser/endpoint/index.ts
+
+#### Here’s how to build a TSOA-powered endpoint step-by-step:
+
+#### Mark Route and Swagger Tag
+Use class-level decorators to define the base path and Swagger grouping and inherit from the `Endpoint` class:
+```
+@Route('api/v1/users')      // Base path for all methods in this class
+@Tags('Users')              // Swagger tag for grouping
+export class CreateUserEndpoint extends Endpoint {
+  // ...
+}
+```
+
+#### Define the HTTP Method
+Use method-level decorators to define the HTTP verb, response types, and middleware:
+```typescript
+@Post()
+@Produces('application/json')
+@SuccessResponse(StatusCodes.CREATED, 'Ok')
+@Response(StatusCodes.BAD_REQUEST, 'Bad Request')
+@Response(StatusCodes.INTERNAL_SERVER_ERROR, 'Internal Server Error')
+@Middlewares([ValidationMiddleware(CreateUserRequestDto)])
+public async postAsync(
+  @Request() req: express.Request,
+  @Body() body: CreateUserRequestDto
+): Promise<DataResponse<CreateUserResponseDto>> {
+  // ...
+}
+```
+📌 Each endpoint method must return a `DataResponse<T>` object to maintain consistency across success and error responses.
+
+#### Dataresponse Schema:
+```typescript
+import { StatusCodes } from 'http-status-codes';
+export declare class PaginationDataResponseModel {
+    currentPage?: number;
+    totalPages?: number;
+    pageSize?: number;
+    totalCount?: number;
+    hasPrevious?: boolean;
+    hasNext?: boolean;
+}
+export declare class DataResponse<TData> {
+    success?: boolean;
+    statusCode?: StatusCodes;
+    data?: TData;
+    message?: string;
+    pagination?: PaginationDataResponseModel;
+    timestamp?: string;
+    traceId?: string;
+    metaData?: unknown;
+}
+```
+
+#### Inject Services Using TypeDI
+Services are injected via the `typedi` container in the constructor:
+```typescript
+private readonly _hashPasswordService: UserHashPasswordService;
+private readonly _createUserDbService: CreateUserDbService;
+
+public constructor() {
+  super();
+  this._hashPasswordService = Container.get(UserHashPasswordService);
+  this._createUserDbService = Container.get(CreateUserDbService);
+}
+```
+This enables clean separation of concerns and testability.
+
+#### Add Middleware
+Use the `@Middleware` decorator to apply any custom or third-party middleware:
+```typescript
+@Middlewares([ValidationMiddleware(CreateUserRequestDto)])
+```
+The `ValidationMiddleware()` ensures that incoming requests are validated before reaching your business logic.
+
+#### Use Trace ID for response.
+Use  to retrieve a unique identifier for the current request. This trace ID helps correlate logs across services and layers during the request–response lifecycle.
+```typescript
+const traceId = getTraceId();
+```
+📌 Note:
+The trace ID is automatically injected into the logger, so you do not need to manually include it in log messages. It flows seamlessly across middleware, endpoints, and services during HTTP requests.
+However, when working with messaging queues (e.g., Kafka, RabbitMQ, BullMQ), the trace ID is not preserved automatically. You must explicitly pass it from the producer to the consumer to maintain log correlation across asynchronous boundaries.
+
+This ensures consistent observability and debugging across both synchronous and asynchronous flows.
+
+#### Return Standardized Responses
+Use `DataResponseFactory` to return structured success or error responses:
+✅ Success
+```typescript
+return DataResponseFactory.success(
+  StatusCodes.CREATED,
+  response,
+  'Success',
+  null,
+  traceId,
+  null
+);
+```
+❌ Error
+```typescript
+return DataResponseFactory.error(
+  result.error.statusCode,
+  result.error.message,
+  null,
+  traceId,
+  null
+);
+```
+
+### 🧪 Sample EndPoint Class
+
+👉 https://github.com/KishorNaik/expressjs_tsoa_boilerplate/blob/main/src/modules/users/apps/features/v1/createUser/endpoint/index.ts
+
+```typescript
+import {
+	Body,
+	Get,
+	Path,
+	Post,
+	Produces,
+	Query,
+	Route,
+	SuccessResponse,
+	Tags,
+	Request,
+	Middlewares,
+	Response,
+} from 'tsoa';
+import express from 'express';
+import { Container, DataResponse, DataResponseFactory, StatusCodes } from '@kishornaik/utils';
+import { ValidationMiddleware } from '@/middlewares/security/validations';
+import { Endpoint } from '@/shared/utils/helpers/tsoa';
+import { mediator } from '@/shared/utils/helpers/medaitR';
+import { CreateUserRequestDto, CreateUserResponseDto } from '../contract';
+import { UserHashPasswordService } from '@/modules/users/shared/services/hashPassword';
+import { CreateUserDbService } from '../services/db';
+import { getTraceId, logConstruct, logger } from '@/shared/utils/helpers/loggers';
+
+@Route('api/v1/users')
+@Tags('Users')
+export class CreateUserEndpoint extends Endpoint {
+	private readonly _hashPasswordService: UserHashPasswordService;
+	private readonly _createUserDbService: CreateUserDbService;
+
+	public constructor() {
+		super();
+		this._hashPasswordService = Container.get(UserHashPasswordService);
+		this._createUserDbService = Container.get(CreateUserDbService);
+	}
+
+	/**
+	 * Create User
+	 */
+	@Post()
+	@Produces('application/json')
+	@SuccessResponse(StatusCodes.CREATED, 'Ok') // Custom success response
+	@Response(StatusCodes.BAD_REQUEST, 'Bad Request')
+	@Response(StatusCodes.INTERNAL_SERVER_ERROR, 'Internal Server Error')
+	@Middlewares([ValidationMiddleware(CreateUserRequestDto)])
+	public async postAsync(
+		@Request() req: express.Request,
+		@Body() body: CreateUserRequestDto
+	): Promise<DataResponse<CreateUserResponseDto>> {
+
+    // Get Trace Id
+		const traceId = getTraceId();
+
+		try {
+			// Hash Password Service
+			const hashPasswordServiceResult = await this._hashPasswordService.handleAsync({
+				password: body.password,
+			});
+			if (hashPasswordServiceResult.isErr()) {
+				this.setStatus(hashPasswordServiceResult.error.statusCode);
+				return DataResponseFactory.error(
+					hashPasswordServiceResult.error.statusCode,
+					hashPasswordServiceResult.error.message,
+					null,
+					traceId,
+					null
+				);
+			}
+			const hashPasswordResult = hashPasswordServiceResult.value;
+
+			// Create User Db Service
+			const createUserDbServiceResult = await this._createUserDbService.handleAsync({
+				request: body,
+				password: {
+					hash: hashPasswordResult.hash,
+					salt: hashPasswordResult.salt,
+				},
+			});
+			if (createUserDbServiceResult.isErr()) {
+				this.setStatus(createUserDbServiceResult.error.statusCode);
+				return DataResponseFactory.error(
+					createUserDbServiceResult.error.statusCode,
+					createUserDbServiceResult.error.message,
+					null,
+					traceId,
+					null
+				);
+			}
+			const response: CreateUserResponseDto = createUserDbServiceResult.value;
+
+			// Set Status Code based on the response
+			this.setStatus(StatusCodes.CREATED);
+
+			return DataResponseFactory.success(
+				StatusCodes.CREATED,
+				response,
+				'Success',
+				null,
+				traceId,
+				null
+			);
+		} catch (ex) {
+			const error = ex as Error;
+			logger.error(
+				logConstruct(`CreateUserEndpoint`, `postAsync`, error.message, traceId, error.stack)
+			);
+			this.setStatus(StatusCodes.INTERNAL_SERVER_ERROR);
+			return DataResponseFactory.error(
+				StatusCodes.INTERNAL_SERVER_ERROR,
+				error.message,
+				null,
+				traceId,
+				null
+			);
+		}
+	}
+}
+
+```
