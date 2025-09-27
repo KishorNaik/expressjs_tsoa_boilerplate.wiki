@@ -207,8 +207,10 @@ apps/features/v1/createUser/endpoint/index.ts
 #### Here’s how to build a TSOA-powered endpoint step-by-step:
 
 #### Mark Route and Swagger Tag
+
 Use class-level decorators to define the base path and Swagger grouping and inherit from the `Endpoint` class:
-```
+
+```typescript
 @Route('api/v1/users')      // Base path for all methods in this class
 @Tags('Users')              // Swagger tag for grouping
 export class CreateUserEndpoint extends Endpoint {
