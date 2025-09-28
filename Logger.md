@@ -41,7 +41,7 @@ logger.info(
 ## 🧠 Trace ID Lifecycle
 * The `traceId` is automatically injected into the logger during the request–response cycle via middleware.
 * You do not need to manually include it in log messages — it’s already embedded.
-* For messaging queues (e.g., Kafka, RabbitMQ, BullMQ), the traceId is not preserved automatically. You must explicitly pass it from producer to consumer to maintain log correlation.
+* For messaging queues (e.g., Kafka, RabbitMQ, BullMQ, and CronJob), the traceId is not preserved automatically. You must explicitly pass it from producer to consumer to maintain log correlation.
 
 📌 This ensures consistent observability across both synchronous and asynchronous flows.
 
