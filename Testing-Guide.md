@@ -107,3 +107,5 @@ Replace:
 * Avoid mixing multiple assertions in one test — keep them focused
 * Use `beforeEach()`  for setup logic if needed
 * Always run `npm run build` before executing tests
+
+📌 Note: Use  when you need to mock service behavior, intercept method calls, or verify interactions without relying on actual implementations. This is especially useful for unit testing services and isolating dependencies.
