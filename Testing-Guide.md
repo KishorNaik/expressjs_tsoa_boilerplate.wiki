@@ -108,4 +108,4 @@ Replace:
 * Use `beforeEach()`  for setup logic if needed
 * Always run `npm run build` before executing tests
 
-📌 Note: Use  when you need to mock service behavior, intercept method calls, or verify interactions without relying on actual implementations. This is especially useful for unit testing services and isolating dependencies.
+📌 Note: Use `Sinon.js` when you need to mock service behavior, intercept method calls, or verify interactions without relying on actual implementations. This is especially useful for unit testing services and isolating dependencies.
