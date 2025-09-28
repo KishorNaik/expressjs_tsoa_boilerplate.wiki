@@ -3,7 +3,7 @@
 This boilerplate follows a vertical slice architecture, where each feature is self-contained and versioned. It promotes modularity, clarity, and ease of onboarding — especially for fast-moving teams.
 
 ## 📘 Reference
-For more details, see the [Domain-module-code-structure in the README](https://github.com/[KishorNaik/expressjs_tsoa_boilerplate](https://github.com/KishorNaik/expressjs_tsoa_boilerplate?tab=readme-ov-file#-domain-module-code-structure)?tab=readme-ov-file#-domain-module-code-structure).
+For more details, see the [Domain-module-code-structure in the README](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/tree/main?tab=readme-ov-file#-domain-module-code-structure).
 
 ## 📦 Contract
 In this boilerplate, each feature defines its own **contract **— a set of **Data Transfer Objects (DTOs)** that represent the shape of incoming requests and outgoing responses. These contracts live inside the `contract/` folder of the feature and are always defined in a single `index.ts` file.
