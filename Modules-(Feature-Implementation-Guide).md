@@ -439,6 +439,9 @@ export class CreateUserEndpoint extends Endpoint {
 }
 
 ```
+## Full Examples
+
+👉 https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/tree/main/tsoa_base
 
 ## Why This Architecture Matters
 This boilerplate isn’t just a collection of tools — it’s a reflection of architectural discipline, developer empathy, and long-term scalability. It’s built on three foundational pillars:
