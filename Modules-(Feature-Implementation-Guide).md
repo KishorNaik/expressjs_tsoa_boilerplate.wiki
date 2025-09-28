@@ -293,6 +293,7 @@ This ensures consistent observability and debugging across both synchronous and 
 
 #### Return Standardized Responses
 Use `DataResponseFactory` to return structured success or error responses:
+
 ✅ Success
 ```typescript
 return DataResponseFactory.success(
