@@ -98,8 +98,8 @@ node --trace-deprecation \
   ./src/modules/<module>/tests/integrations/features/<version>/<feature>/index.test.ts
 ```
 Replace:
-•`<test_name>` with the name of your test case
-• <module>,<version>,<feature> with the appropriate folder names
+* `<test_name>` with the name of your test case
+* `<module>`,`<version>`,`<feature>` with the appropriate folder names
 
 ## 🧼 Best Practices
 * Keep each test scoped to its feature and version
