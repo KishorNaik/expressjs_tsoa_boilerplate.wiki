@@ -7,9 +7,9 @@ src/modules/<module>/tests/integrations/features/v1/<feature>/index.test.ts
 ```
 
 ## 🧰 Tools Used
-`supertest`: for HTTP assertions and simulating REST API calls
-`expect`: for expressive assertions and test expectations
-`NodeJS Native Test`: for test lifecycle management (`describe`,`test`,`it`,`beforeEach`,`afterEach`, etc.)
+* `supertest`: for HTTP assertions and simulating REST API calls
+* `expect`: for expressive assertions and test expectations
+* `NodeJS Native Test`: for test lifecycle management (`describe`,`test`,`it`,`beforeEach`,`afterEach`, etc.)
 
 ## 🧪 Sample Test
 ```typescript
