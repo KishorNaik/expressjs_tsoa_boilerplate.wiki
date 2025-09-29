@@ -4,7 +4,7 @@ This boilerplate includes a flexible and trace-aware logging system designed for
 
 👉: https://github.com/KishorNaik/expressjs_tsoa_boilerplate/blob/main/src/shared/utils/helpers/loggers/index.ts
 
-## 🧪 Examples
+## 🧪 Sample Examples
 ### 🧪 Example 1: Basic Logging
 Use `logger` directly for simple, unstructured messages. The `traceId` will be automatically injected if available in the current request context.
 ```typescript
