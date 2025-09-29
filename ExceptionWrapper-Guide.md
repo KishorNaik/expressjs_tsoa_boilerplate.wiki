@@ -11,7 +11,7 @@
 * _**tryCatchResultAsync()**_: Wraps a single async operation in a safe try/catch block
 * _**tryCatchSagaResultAsync()**_: Adds support for fallback and finally logic in more complex flows
 
-## 🧪 Examples
+## 🧪 Sample Examples
 
 ### 🧪 Example 1: Basic Exception Handling
 ```typescript
