@@ -4,7 +4,8 @@ This boilerplate includes a flexible and trace-aware logging system designed for
 
 👉: https://github.com/KishorNaik/expressjs_tsoa_boilerplate/blob/main/src/shared/utils/helpers/loggers/index.ts
 
-## 🧪 Example 1: Basic Logging
+## 🧪 Examples
+### 🧪 Example 1: Basic Logging
 Use `logger` directly for simple, unstructured messages. The `traceId` will be automatically injected if available in the current request context.
 ```typescript
 import { logger } from '@/shared/utils/helpers/loggers';
@@ -15,7 +16,7 @@ logger.error('Failed to connect to the database.');
 ```
 ✅ Ideal for quick diagnostics, startup logs, or one-off messages.
 
-## 🧪 Example 2: Structured Logging with `logConstruct()`
+### 🧪 Example 2: Structured Logging with `logConstruct()`
 Use `logConstruct()` to build structured log messages with context. This is useful for tracing method execution, debugging feature flows, or logging payloads.
 ```typescript
 import { logger,logConstruct  } from '@/shared/utils/helpers/loggers';
