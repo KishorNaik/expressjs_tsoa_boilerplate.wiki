@@ -226,7 +226,9 @@ Use method-level decorators to define the HTTP verb, response types, and middlew
 @SuccessResponse(StatusCodes.CREATED, 'Ok')
 @Response(StatusCodes.BAD_REQUEST, 'Bad Request')
 @Response(StatusCodes.INTERNAL_SERVER_ERROR, 'Internal Server Error')
-@Middlewares([ValidationMiddleware(CreateUserRequestDto)])
+@Middlewares([ValidationMiddleware({
+ body: CreateUserRequestDto
+})])
 public async postAsync(
   @Request() req: express.Request,
   @Body() body: CreateUserRequestDto
@@ -276,7 +278,9 @@ This enables clean separation of concerns and testability.
 #### Add Middleware
 Use the `@Middleware` decorator to apply any custom or third-party middleware:
 ```typescript
-@Middlewares([ValidationMiddleware(CreateUserRequestDto)])
+@Middlewares([ValidationMiddleware({
+ body: CreateUserRequestDto
+})])
 ```
 The `ValidationMiddleware()` ensures that incoming requests are validated before reaching your business logic.
 
@@ -365,7 +369,9 @@ export class CreateUserEndpoint extends Endpoint {
 	@SuccessResponse(StatusCodes.CREATED, 'Ok') // Custom success response
 	@Response(StatusCodes.BAD_REQUEST, 'Bad Request')
 	@Response(StatusCodes.INTERNAL_SERVER_ERROR, 'Internal Server Error')
-	@Middlewares([ValidationMiddleware(CreateUserRequestDto)])
+	@Middlewares([ValidationMiddleware({
+          body: CreateUserRequestDto
+        })])
 	public async postAsync(
 		@Request() req: express.Request,
 		@Body() body: CreateUserRequestDto
