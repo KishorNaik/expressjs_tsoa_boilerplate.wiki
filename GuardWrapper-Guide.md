@@ -11,7 +11,7 @@
 * _**.optional(value,keyHint)**_: Validates that an optional value is either valid or missing
 * _**.validate()**_: Returns a `Result<VoidResult,ResultError>` indicating success or failure
 
-## 🧪 Sample:
+## 🧪 Sample Example:
 ```typescript
 import { GuardWrapper } from '@kishornaik/utils';
 import { ResultFactory } from '@kishornaik/utils';
