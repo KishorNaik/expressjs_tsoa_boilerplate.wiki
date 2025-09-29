@@ -30,7 +30,7 @@ async function getUserById(userId: string): Promise<Result<string, ResultError>>
   });
 }
 ```
-🧪 Example 2: Saga with Fallback and Cleanup
+### 🧪 Example 2: Saga with Fallback and Cleanup
 ```typescript
 import { ExceptionsWrapper } from '@kishornaik/utils';
 
