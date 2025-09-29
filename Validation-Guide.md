@@ -79,10 +79,10 @@ This ensures that both the request body and path parameters are validated before
 
 📌 Note:
 Always create separate DTOs for each request source:
-* `Body` for payload data @Body()
-* `QueryParam` for path parameters @Path()
-* `QueryString` for query parameters @Queries()
-* `Headers` for custom headers (@Header() or `req.headers`)
+* `Body` for payload data `@Body()`
+* `QueryParam` for path parameters `@Path()`
+* `QueryString` for query parameters `@Queries()`
+* `Headers` for custom headers (`@Header()` or `req.headers`)
 
 This keeps validation modular, improves readability, and ensures each DTO has a clear, single responsibility. It also makes Swagger documentation more accurate and onboarding easier for new developers.
 
