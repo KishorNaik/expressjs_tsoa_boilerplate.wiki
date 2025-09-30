@@ -238,6 +238,7 @@ export class SendReceiverEventDispatcherPublishService
 // #endregion
 ```
 Here is a breakdown of the code.
+
 📦 Payload Preparation
 ```typescript
 const requestJson: JsonString = JSON.stringify(request) as JsonString;
