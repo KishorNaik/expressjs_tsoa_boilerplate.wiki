@@ -253,7 +253,7 @@ const messageRequest: SendReceiverMessageEventDispatcher<JsonString> = {
 ```
 * Converts the request DTO into a safe, serializable format using the `JsonString` type.
 * This ensures consistency and safety when transmitting data between modules.
-* Constructs the message payload with metadata:
+* Constructs the message payload with metadata by using `SendReceiverMessageEventDispatcher` type:
   - `data`: The actual request in JSON format
   - `traceId`: For observability
   - `correlationId`: For tracking the message lifecycle
