@@ -764,5 +764,383 @@ This test validates the end-to-end SendReceiver flow:
 
 ***
 
+### 🚀 RequestReply Producer Guide
+This guide walks through how to build a `Producer module` using the `Request and Reply pattern`. The goal is to send a message from one module and receive a structured response — without directly invoking the consumer — using an event-driven architecture.
+
+#### Code Structure
+```markdown
+  /src/modules/producer
+  ├── producer.Module.ts
+  ├── apps
+  │   └── features
+  │       └── v1
+  │           ├── requestReply
+  │           │   ├── contract
+  │           │   │   └── index.ts
+  │           │   ├── endpoint
+  │           │   │   └── index.ts
+  │           │   └── service
+  │           │       └── index.ts
+  └── tests
+      └── integrations
+          └── features
+              └── v1
+                  ├── requestReply
+                  │   └── index.test.ts
+```
+
+#### 📦 Contract
+
+##### Location:
+```bash
+Located at:
+/src/modules/producer/apps/features/v1/requestReply/contract/index.ts
+```
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_in_memory_event_dispatcher/src/modules/producer/apps/features/v1/requestReply/contract/index.ts
+
+##### Purpose:
+Defines the shape of the request and response payloads for the event
+
+##### Code:
+```typescript
+import { IsSafeString } from '@kishornaik/utils';
+import { Type } from 'class-transformer';
+import { IsEmail, IsMobilePhone, IsNotEmpty, IsString, Length, Matches } from 'class-validator';
+export class RequestReplyRequestDto {
+	@IsString()
+	@IsNotEmpty()
+	@IsSafeString({ message: 'Name must not contain HTML or JavaScript code' })
+	@Length(2, 50, { message: 'First name must be between 2 and 50 characters' })
+	@Type(() => String)
+	public fullName?: string;
+
+	@IsString()
+	@IsNotEmpty()
+	@IsEmail({}, { message: 'Email must be a valid email address' })
+	@IsSafeString({ message: 'Name must not contain HTML or JavaScript code' })
+	@Type(() => String)
+	public email?: string;
+}
+
+export class RequestReplyResponseDto {
+	public message?: string;
+}
+
+``` 
+
+#### ⚙️ Service Layer
+
+##### Location:
+```bash
+/src/modules/producer/apps/features/v1/requestReply/service/index.ts
+```
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_in_memory_event_dispatcher/src/modules/producer/apps/features/v1/requestReply/service/index.ts
+
+##### Purpose:
+Handles business logic and dispatches the event using RequestReplyProducerEventDispatcher, then waits for a reply.
+
+##### Key Concepts:
+* _**GuardWrapper **_ensures required fields are present.
+* _**JsonString **_ensures payload is serialized before dispatch.
+* _**RequestReplyMessageEventDispatcher **_wraps the request with metadata.
+* _**ReplyMessageEventDispatcher **_contains the response from the consumer.
+
+##### Code:
+```typescript
+import { eventDispatcher } from '@/shared/utils/helpers/eventDispatcher';
+import {
+	ExceptionsWrapper,
+	GuardWrapper,
+	IServiceHandlerAsync,
+	JsonString,
+	ReplyMessageEventDispatcher,
+	RequestReplyMessageEventDispatcher,
+	RequestReplyProducerEventDispatcher,
+	Result,
+	ResultError,
+	ResultFactory,
+	sealed,
+	Service,
+} from '@kishornaik/utils';
+import { RequestReplyRequestDto } from '../contract';
+
+// #region Setup Request Reply Producer Event Dispatcher
+const eventName = 'requestReply-demo';
+const requestReplyProducerEventDispatcher = new RequestReplyProducerEventDispatcher(
+	eventDispatcher
+);
+// #endregion
+
+// #region service
+
+export interface IRequestReplyEventDispatcherPublishServiceParameters {
+	request: RequestReplyRequestDto;
+	traceId: string;
+}
+
+export interface IRequestReplyEventDispatcherPublishServiceResult {
+	message: string;
+}
+
+export interface IRequestReplyEventDispatcherPublishService
+	extends IServiceHandlerAsync<
+		IRequestReplyEventDispatcherPublishServiceParameters,
+		IRequestReplyEventDispatcherPublishServiceResult
+	> {}
+
+@sealed
+@Service()
+export class RequestReplyEventDispatcherPublishService
+	implements IRequestReplyEventDispatcherPublishService
+{
+	public async handleAsync(
+		params: IRequestReplyEventDispatcherPublishServiceParameters
+	): Promise<Result<IRequestReplyEventDispatcherPublishServiceResult, ResultError>> {
+		return await ExceptionsWrapper.tryCatchResultAsync(async () => {
+			// Guard
+			const guard = new GuardWrapper()
+				.check(params, 'params')
+				.check(params.request, 'request')
+				.check(params.traceId, 'traceId')
+				.validate();
+
+			if (guard.isErr())
+				return ResultFactory.error(guard.error.statusCode, guard.error.message);
+
+			const { request, traceId } = params;
+
+			const requestJson: JsonString = JSON.stringify(
+				request as RequestReplyRequestDto
+			) as JsonString;
+
+			// Prepare Message Payload
+			const messageRequest: RequestReplyMessageEventDispatcher<JsonString> = {
+				data: requestJson,
+				traceId: traceId,
+				correlationId: crypto.randomUUID().toString(),
+				timestamp: new Date().toISOString(),
+			};
+
+			// send message
+			const reply: ReplyMessageEventDispatcher<JsonString> =
+				await requestReplyProducerEventDispatcher.sendAsync<JsonString, JsonString>(
+					eventName,
+					messageRequest
+				);
+			if (!reply.success) return ResultFactory.error(reply.statusCode, reply.error);
+
+			const response: IRequestReplyEventDispatcherPublishServiceResult = JSON.parse(
+				reply.data as JsonString
+			) as IRequestReplyEventDispatcherPublishServiceResult;
+			return ResultFactory.success(response);
+		});
+	}
+}
+// #endregion
+```
+Let's break the code.
+🛠️ Setup: RequestReply Producer Event Dispatcher
+```typscript
+const eventName = 'requestReply-demo';
+const requestReplyProducerEventDispatcher = new RequestReplyProducerEventDispatcher(eventDispatcher);
+```
+This snippet initializes the Producer Dispatcher for the Request and Reply messaging pattern:
+* `eventName`: Defines the event channel used for communication.🔁 Both the producer and consumer must use the same event name (`requestReply-demo`) to ensure the message is routed correctly.🏷️ You can name this channel anything meaningful to your domain — just keep it consistent across modules.
+* `RequestReplyProducerEventDispatcher`: Wraps the core eventDispatcher (based on Node.js’s EventEmitter) and provides a structured way to send a message and wait for a reply. It abstracts away the complexity of correlating requests and responses.
+* Once the producer publishes an event using this dispatcher:
+  * The designated consumer who subscribed to the same event name will receive the message.
+  * The consumer will process the request and send a reply back to the producer.
+  * All of this happens without direct function calls, enabling loose coupling and modular architecture.
+
+📌 This setup is ideal for scenarios where the producer expects a response from the consumers - such as validation, enrichment, or confirmation — while still maintaining decoupled module boundaries.
+
+📦 Payload Preparation
+```typescript
+const { request, traceId } = params;
+
+const requestJson: JsonString = JSON.stringify(
+				request as RequestReplyRequestDto
+			) as JsonString;
+
+// Prepare Message Payload
+const messageRequest: RequestReplyMessageEventDispatcher<JsonString> = {
+   data: requestJson,
+   traceId: traceId,
+   correlationId: crypto.randomUUID().toString(),
+   timestamp: new Date().toISOString(),
+};
+``` 
+* Converts the request DTO into a safe, serializable format using the `JsonString` type.
+* This ensures consistency and safety when transmitting data between modules.
+* Constructs the message payload with metadata by using `RequestReplyMessageEventDispatcher` type:
+  * data: The actual request in JSON format
+  * traceId: For observability
+  * correlationId: For tracking the message lifecycle
+  * timespamp: For audit and debugging
+
+📌 This exact structure will be received by the consumer subscribed to the same event name.
+
+📤 Event Dispatch & 📥 Reply Handling
+```typescript
+const reply: ReplyMessageEventDispatcher<JsonString> =
+  await requestReplyProducerEventDispatcher.sendAsync<JsonString, JsonString>(
+    eventName,
+    messageRequest
+  );
+
+if (!reply.success) return ResultFactory.error(reply.statusCode, reply.error);
+
+const response: IRequestReplyEventDispatcherPublishServiceResult = JSON.parse(
+  reply.data as JsonString
+) as IRequestReplyEventDispatcherPublishServiceResult;
+```
+🔁 What’s Happening Here:
+* Send & Await Reply
+  * sendAsync<JsonString, JsonString>(eventName, messageRequest):
+    * Publishes the event to the in-memory dispatcher.
+    * Waits for a reply from the consumer subscribed to the same `eventName`.
+    * Returns a `ReplyMessageEventDispatcher<JsonString>` object containing: 
+      * success: Whether the reply was received successfully.
+      * data: The actual reply payload from the consumer.
+      * statusCode and error: In case of failure.
+* Error Handling
+  * If `reply.success` is false, the service returns a structured error using `ResultFactory.error`.
+* Parse Reply
+  * The `reply.data` is a JSON string sent by the consumer.
+  * It’s parsed into a strongly typed object: `IRequestReplyEventDispatcherPublishServiceResult`.
+  * This parsed response can now be used for further business logic or returned to the client.
+
+📌 This pattern enables two-way communication between producer and consumer — without tight coupling. The producer sends a request and waits for a reply. The use of `JsonString` ensures safe serialization and deserialization across module boundaries. This is the heart of the RequestReply pattern — enabling modular, asynchronous, and traceable interactions across your system.
+
+#### 🌐 3. Endpoint Layer
+```
+/src/modules/producer/apps/features/v1/requestReply/endpoint/index.ts
+```
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_in_memory_event_dispatcher/src/modules/producer/apps/features/v1/requestReply/endpoint/index.ts
+
+##### Purpose:
+Exposes a REST API endpoint (POST /api/v1/request-reply) that accepts a validated request, dispatches the event, and returns the consumer’s reply.
+
+##### Key Concepts:
+* Uses `tsoa` decorators for routing and Swagger integration.
+* Applies `ValidationMiddleware` to enforce DTO rules.
+* Injects service via `Container.get()` for modularity and testability.
+
+##### Code:
+```typescript
+import {
+	Body,
+	Get,
+	Path,
+	Post,
+	Produces,
+	Query,
+	Route,
+	SuccessResponse,
+	Tags,
+	Request,
+	Middlewares,
+} from 'tsoa';
+import express from 'express';
+import {
+	Container,
+	DataResponse,
+	DataResponseFactory,
+	GuardWrapper,
+	StatusCodes,
+} from '@kishornaik/utils';
+import { ValidationMiddleware } from '@/middlewares/security/validations';
+import { Endpoint } from '@/shared/utils/helpers/tsoa';
+import { RequestReplyRequestDto, RequestReplyResponseDto } from '../contract';
+import { getTraceId, logger } from '@/shared/utils/helpers/loggers';
+import { RequestReplyEventDispatcherPublishService } from '../service';
+
+@Route('api/v1/request-reply')
+@Tags('Demo')
+export class ProducerRequestReplyEndpoint extends Endpoint {
+	private readonly _requestReplyEventDispatcherPublishService: RequestReplyEventDispatcherPublishService;
+	public constructor() {
+		super();
+		this._requestReplyEventDispatcherPublishService = Container.get(
+			RequestReplyEventDispatcherPublishService
+		);
+	}
+
+	@Post()
+	@Produces('application/json')
+	@SuccessResponse(StatusCodes.OK, 'Ok') // Custom success response
+	@Middlewares([
+		ValidationMiddleware({
+			body: RequestReplyRequestDto,
+		}),
+	])
+	public async postAsync(
+		@Request() req: express.Request,
+		@Body() body: RequestReplyRequestDto
+	): Promise<DataResponse<RequestReplyResponseDto>> {
+		// Get TraceId
+		const traceId = getTraceId();
+
+		// Guard
+		const guard = new GuardWrapper().check(req, 'request').check(body, 'body').validate();
+
+		if (guard.isErr()) {
+			this.setStatus(guard.error.statusCode);
+			return DataResponseFactory.error(
+				StatusCodes.BAD_REQUEST,
+				guard.error.message,
+				undefined,
+				traceId,
+				undefined
+			);
+		}
+		// Publish Event
+		const publishResult = await this._requestReplyEventDispatcherPublishService.handleAsync({
+			request: body,
+			traceId: traceId,
+		});
+
+		if (publishResult.isErr()) {
+			this.setStatus(publishResult.error.statusCode);
+			return DataResponseFactory.error(
+				publishResult.error.statusCode,
+				publishResult.error.message,
+				undefined,
+				traceId,
+				undefined
+			);
+		}
+
+		// Log Reply Response
+		logger.info(`======= ✅ Reply: ${JSON.stringify(publishResult.value)} =======`);
+
+		// Get Data
+		const response: RequestReplyResponseDto = new RequestReplyResponseDto();
+		response.message = `Message Received Successfully!`;
+
+		return DataResponseFactory.success(
+			StatusCodes.OK,
+			response,
+			`Message Received Successfully!`,
+			undefined,
+			traceId,
+			undefined
+		);
+	}
+}
+
+```
+
+##### ✅ Summary
+This producer module demonstrates how to:
+* Define clean DTO contracts
+* Validate and guard inputs
+* Dispatch events using RequestReplyProducerEventDispatcher
+* Wait for and parse replies from the consumer
+* Expose a REST endpoint with tsoa
+* Return structured responses to the client
 
 
