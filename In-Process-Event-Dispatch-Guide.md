@@ -1575,3 +1575,30 @@ This test validates the end-to-end RequestReply flow:
 * The system behaves as expected in a modular, decoupled architecture
 
 ***
+### 🚀 Bootstrapping Event Dispatcher in `server.ts`
+```typescript
+.listen(async (app) => {
+  // Custom listener tasks can be executed here
+  // eg: someService.initialize();
+  await runEventDispatcherWorker();
+})
+```
+This snippet ensures that your event-driven modules are activated when the server starts.
+
+#### 🔁 Why It’s Critical
+* `runEventDispatcherWorker()` is the entry point that spins up all registered consumer event listeners.
+* Without this call, your producer can publish events — but no consumer will be listening, meaning:
+  * No messages will be processed
+  * No replies will be sent
+  * No logs will be generated
+* This function internally activates all listeners registered via `consumer.Module.ts` and `eventDispatcher.Worker.Module.ts`.
+
+#### 🧠 Best Practice
+Place this inside the `.listen()` block of your `server.ts` file to ensure it runs after the app is fully initialized.
+This guarantees that your event system is live and ready to handle messages as soon as the API starts.
+
+### 📁 Full Example Reference
+Explore the complete working setup here:
+👉 [tsoa_in_memory_event_dispatcher](https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/tree/main/tsoa_in_memory_event_dispatcher)
+
+📌 With this final step, your event-driven architecture is fully wired — enabling seamless, decoupled communication between producer and consumer modules.
