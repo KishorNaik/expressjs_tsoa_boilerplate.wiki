@@ -545,7 +545,7 @@ This function sets up the event listener for the `SendReceiver` pattern:
 
 📌 This setup ensures that your consumer module is reactive, decoupled, and ready to process events as they arrive — without any direct dependency on the producer.
 
-#### 🧩 3. Feature Index Export
+#### 🧩 Feature Index Export
 ##### Location:
 ```bash
 /src/modules/consumers/apps/features/v1/sendReceiver/index.ts
