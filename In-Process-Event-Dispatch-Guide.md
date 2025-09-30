@@ -54,6 +54,7 @@ Listens for and processes incoming messages or requests.
 
 Use `EventDispatcherRunner` to orchestrate multiple consumers — ensuring all listeners are active and responsive.
 
+***
 
 ## 🧪 Sample Example Context
 In this example, we’ll demonstrate how to implement in-process communication between two modules — a Producer and a Consumer — using an event-driven architecture.
@@ -126,7 +127,7 @@ export class SenderReceiverResponseDto {
 }
 ```
 
-#### ⚙️ 2. Service
+#### ⚙️ Service
 ##### Location
 ```bash
 /src/modules/producer/apps/features/v1/sendReceiver/service/index.ts
