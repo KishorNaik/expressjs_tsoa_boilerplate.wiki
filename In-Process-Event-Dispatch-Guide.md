@@ -941,8 +941,9 @@ export class RequestReplyEventDispatcherPublishService
 // #endregion
 ```
 Let's break the code.
+
 🛠️ Setup: RequestReply Producer Event Dispatcher
-```typscript
+```typescript
 const eventName = 'requestReply-demo';
 const requestReplyProducerEventDispatcher = new RequestReplyProducerEventDispatcher(eventDispatcher);
 ```
@@ -1014,7 +1015,7 @@ const response: IRequestReplyEventDispatcherPublishServiceResult = JSON.parse(
 
 📌 This pattern enables two-way communication between producer and consumer — without tight coupling. The producer sends a request and waits for a reply. The use of `JsonString` ensures safe serialization and deserialization across module boundaries. This is the heart of the RequestReply pattern — enabling modular, asynchronous, and traceable interactions across your system.
 
-#### 🌐 3. Endpoint Layer
+#### 🌐 Endpoint
 ```
 /src/modules/producer/apps/features/v1/requestReply/endpoint/index.ts
 ```
