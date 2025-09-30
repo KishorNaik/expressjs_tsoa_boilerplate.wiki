@@ -64,7 +64,7 @@ We’ll explore two messaging patterns:
 
 The key idea is to show how these modules can interact without directly calling each other, using structured events instead. This promotes loose coupling, better maintainability, and aligns with the principles of modular monolithic architecture.
 
-### 🚀 SendReceiver Producer Guide (In-Memory Event Dispatcher)
+### 🚀 SendReceiver Producer Guide
 This guide walks through how to build a Producer module using the Sender and Receiver (Pub/Sub) pattern. The goal is to send structured events from one module without directly invoking another, following event-driven architecture principles.
 
 #### Code Structure
@@ -238,7 +238,7 @@ export class SendReceiverEventDispatcherPublishService
 }
 // #endregion
 ```
-Here is a breakdown of the code.
+Let's break down the code here;
 
 📦 Payload Preparation
 ```typescript
@@ -395,3 +395,374 @@ export class ProducerSendReceiverEndpoint extends Endpoint {
 * Validate and guard inputs
 * Dispatch events using SendReceiverProducerEventDispatcher
 * Expose a REST endpoint with tsoa
+
+
+### 🚀 SendReceiver Consumer Guide
+This guide walks through how to build a Consumer module using the Sender and Receiver (Pub/Sub) pattern. The goal is to receive structured events from a producer module — without any direct function calls — using an event-driven architecture.
+
+#### Code Structure
+```markdown
+/src/modules/consumers
+  ├── consumer.Module.ts
+  └── apps
+      └── features
+          └── v1
+              └── sendReceiver
+                  ├── contract
+                  │   └── index.ts
+                  ├── event
+                  │   └── index.ts
+                  └── index.ts
+```
+
+#### 📦 Contract
+
+##### Location:
+```bash
+/src/modules/consumers/apps/features/v1/sendReceiver/contract/index.ts
+```
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_in_memory_event_dispatcher/src/modules/consumers/apps/features/v1/sendReceiver/contract/index.ts
+
+##### Purpose:
+Defines the shape of the incoming message payload. This must match the schema sent by the producer.
+
+##### Code:
+```typescript
+export class SenderReceiverRequestDto {
+  public fullName: string;
+  public email: string;
+}
+```
+Mirrors the producer’s DTO for seamless deserialization. 
+
+#### 📡 Event Subscription
+
+##### Location:
+```bash
+/src/modules/consumers/apps/features/v1/sendReceiver/event/index.ts
+```
+👉https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_in_memory_event_dispatcher/src/modules/consumers/apps/features/v1/sendReceiver/event/index.ts
+
+##### Code:
+```typescript
+import { eventDispatcher } from '@/shared/utils/helpers/eventDispatcher';
+import {
+	JsonString,
+	SendReceiverConsumerEventDispatcher,
+	WorkerEventDispatcher,
+} from '@kishornaik/utils';
+import { SenderReceiverRequestDto } from '../contract';
+import { logger } from '@/shared/utils/helpers/loggers';
+
+// #region Setup SendReceiver Consumer Event Dispatcher
+const eventName = 'sendReceiver-demo';
+const sendReceiverConsumerEventDispatcher = new SendReceiverConsumerEventDispatcher(
+	eventDispatcher
+);
+// #endregion
+
+// #region Subscriber Event
+export const sendReceiverConsumerEventSubscriberListener: WorkerEventDispatcher = async () => {
+	logger.info(`======= ✅ Subscribed to event: ${eventName} =======`);
+
+	// Subscribe
+	await sendReceiverConsumerEventDispatcher.subscribe<JsonString>(eventName, async (message) => {
+		// Get Payload
+		const { correlationId, data, traceId, timestamp } = message;
+		logger.info(`======= ✅ Event: ${eventName} =======`);
+		logger.info(`======= ✅ CorrelationId: ${correlationId} =======`);
+		logger.info(`======= ✅ TraceId: ${traceId} =======`);
+		logger.info(`======= ✅ Timestamp: ${timestamp} =======`);
+
+		// Get Data
+		const request: SenderReceiverRequestDto = JSON.parse(
+			data as JsonString
+		) as SenderReceiverRequestDto;
+
+		// Process
+		// ...
+
+		// Log Data
+		logger.info(`======= ✅ Request: ${JSON.stringify(request)} =======`);
+	});
+};
+// #endregion
+```
+Let's break down the code.
+
+🛠️ Setup: SendReceiver Consumer Event Dispatcher
+```typescript
+const eventName = 'sendReceiver-demo';
+const sendReceiverConsumerEventDispatcher = new SendReceiverConsumerEventDispatcher(eventDispatcher);
+```
+This snippet initializes the Consumer Dispatcher for the `SendReceiver` pattern:
+* `eventName`: Defines the event channel to listen on. 🔁 This must exactly match the event name used by the producer (`sendReceiver-demo`) — otherwise, the consumer won’t receive the dispatched messages.
+* `SendReceiverConsumerEventDispatcher`: Wraps the core `eventDispatcher` (built on Node.js’s ) and provides a structured, type-safe way to subscribe to events.
+
+📌 This setup ensures that your consumer module is ready to listen for incoming messages in a decoupled, event-driven fashion — without any direct dependency on the producer module.
+
+📡 Subscriber Event: sendReceiverConsumerEventSubscriberListener
+```typescript
+// #region Subscriber Event
+export const sendReceiverConsumerEventSubscriberListener: WorkerEventDispatcher = async () => {
+	logger.info(`======= ✅ Subscribed to event: ${eventName} =======`);
+
+	// Subscribe
+	await sendReceiverConsumerEventDispatcher.subscribe<JsonString>(eventName, async (message) => {
+		// Get Payload
+		const { correlationId, data, traceId, timestamp } = message;
+		logger.info(`======= ✅ Event: ${eventName} =======`);
+		logger.info(`======= ✅ CorrelationId: ${correlationId} =======`);
+		logger.info(`======= ✅ TraceId: ${traceId} =======`);
+		logger.info(`======= ✅ Timestamp: ${timestamp} =======`);
+
+		// Get Data
+		const request: SenderReceiverRequestDto = JSON.parse(
+			data as JsonString
+		) as SenderReceiverRequestDto;
+
+		// Process
+		// ...
+
+		// Log Data
+		logger.info(`======= ✅ Request: ${JSON.stringify(request)} =======`);
+	});
+};
+```
+This function sets up the event listener for the `SendReceiver` pattern:
+* `sendReceiverConsumerEventSubscriberListener` is defined using the `WorkerEventDispatcher` function type.
+  🔁 This allows it to be registered modularly in `consumer.Module.ts`, so it can be spun up automatically when the API process starts.
+* `sendReceiverConsumerEventDispatcher.subscribe` listens for events on the specified eventName.
+  📨 When the producer publishes a message to this event, the consumer receives it here.
+* The message payload includes:
+  * _**correlationId**_: For tracking the message lifecycle
+  * _**traceId**_: For observability across systems
+  * _**timestamp**_: For audit and debugging
+  * _**data**_: The actual request payload in JSON format
+* The data is parsed into a `SenderReceiverRequestDto` object, which mirrors the producer’s schema.
+✅ Once parsed, you can apply any domain-specific business logic — such as saving to a database, triggering workflows, or logging.
+
+📌 This setup ensures that your consumer module is reactive, decoupled, and ready to process events as they arrive — without any direct dependency on the producer.
+
+#### 🧩 3. Feature Index Export
+##### Location:
+```bash
+/src/modules/consumers/apps/features/v1/sendReceiver/index.ts
+```
+👉https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_in_memory_event_dispatcher/src/modules/consumers/apps/features/v1/sendReceiver/index.ts#L1
+
+##### Purpose:
+Exports the event subscription logic for module-level registration.
+```typescript
+export * from './event';
+```
+
+#### 🧱 Module Registration
+
+##### Location:
+```bash
+/src/modules/consumers/consumer.Module.ts
+```
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_in_memory_event_dispatcher/src/modules/consumers/consumer.Module.ts
+
+##### Purpose:
+Registers the consumer’s event listener for centralized orchestration.
+
+##### Code:
+```typescript
+import { WorkerEventDispatcher } from '@kishornaik/utils';
+import { sendReceiverConsumerEventSubscriberListener } from './apps/features/v1/sendReceiver';
+
+const consumerEventDispatcherModules: WorkerEventDispatcher[] = [
+	sendReceiverConsumerEventSubscriberListener,
+];
+export { consumerEventDispatcherModules };
+```
+Allows multiple consumer features to be registered independently.
+
+#### 🧵 Worker Bootstrap
+
+##### Location
+```bash
+/src/modules/eventDispatcher.Worker.Module.ts
+```
+👉https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_in_memory_event_dispatcher/src/modules/eventDispatcher.Worker.Module.ts
+
+##### Purpose:
+Bootstraps all registered consumer modules when the API process starts.
+
+##### Code:
+```typescript
+import { WorkerEventDispatcher } from '@kishornaik/utils';
+import { consumerEventDispatcherModules } from './consumers/consumer.Module';
+
+// Workers
+const eventDispatcherWorkerModules: WorkerEventDispatcher[] = [...consumerEventDispatcherModules];
+
+export { eventDispatcherWorkerModules };
+
+```
+Ensures all consumer listeners are active and ready to receive messages.
+
+
+#### ✅ Summary
+* This consumer module demonstrates how to:
+* Define matching DTOs for incoming events
+* Subscribe to events using SendReceiverConsumerEventDispatcher
+* Parse and process messages with full metadata
+* Register listeners modularly for scalable orchestration
+* Bootstrap all consumers at API startup
+
+📌 This completes the full SendReceiver flow from producer to consumer — enabling decoupled, event-driven communication within a single API process.
+
+### 🧪 SendReceiver Testing Guide
+This guide demonstrates how to test the SendReceiver event flow — from publishing an event via the producer API to receiving and processing it in the consumer module.
+
+#### 🧬 Test Setup
+
+##### Location:
+```bash
+/src/modules/producer/tests/integrations/features/v1/sendReceiver/index.test.ts
+```
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_in_memory_event_dispatcher/src/modules/producer/tests/integrations/features/v1/sendReceiver/index.test.ts
+
+##### Purpose:
+Verifies that the producer endpoint correctly dispatches an event and that the consumer subscriber is active and ready to process it.
+
+##### Code:
+```typescript
+import request from 'supertest';
+import expect from 'expect';
+import { beforeEach, describe, it } from 'node:test';
+import { App } from '@/app';
+import { ValidateEnv } from '@kishornaik/utils';
+import { SenderReceiverRequestDto } from '@/modules/producer/apps/features/v1/sendReceiver/contract';
+import { runEventDispatcherWorker } from '@/workers/eventDispatcher';
+
+process.env.NODE_ENV = 'development';
+ValidateEnv();
+
+const appInstance = new App();
+appInstance.initializeProcessExceptionHandling();
+appInstance.initializeMiddlewares((app) => {});
+appInstance.initializeRestApiRoutes();
+appInstance.initializeErrorHandling();
+const app = appInstance.getServer();
+
+describe(`create_user_endpoint_integration_test`, () => {
+	beforeEach(async () => {
+		// Run Event Dispatcher Worker
+		await runEventDispatcherWorker();
+	});
+
+	/*
+  Command:
+  node --trace-deprecation --test --test-name-pattern='should_return_200_when_api_is_called' --require ts-node/register -r tsconfig-paths/register ./src/modules/producer/tests/integrations/features/v1/sendReceiver/index.test.ts
+  */
+	it(`should_return_200_when_api_is_called`, async () => {
+		// Request Dto
+		const requestDto = new SenderReceiverRequestDto();
+		requestDto.fullName = 'kishor naik';
+		requestDto.email = 'kn@example.com';
+
+		const response = await request(app)
+			.post('/api/v1/send-receiver')
+			.send(requestDto)
+			.set('Accept', 'application/json');
+		if (response.status !== 200) {
+			console.error('Response:', JSON.stringify(response.body, null, 2));
+			setTimeout(() => {
+				process.exit(0);
+			}, 5000);
+			expect(true).toBe(false);
+		}
+
+		setTimeout(() => {
+			process.exit(0);
+		}, 5000);
+		expect(response.status).toBe(200);
+	});
+});
+```
+Let's break down the code here:
+
+🔧 Environment Initialization
+```typescript
+process.env.NODE_ENV = 'development';
+ValidateEnv();
+```
+* Ensures the test runs in a controlled environment.
+* Validates required environment variables before bootstrapping the app.
+
+🚀 App Bootstrapping
+```typescript
+const appInstance = new App();
+appInstance.initializeProcessExceptionHandling();
+appInstance.initializeMiddlewares((app) => {});
+appInstance.initializeRestApiRoutes();
+appInstance.initializeErrorHandling();
+const app = appInstance.getServer();
+```
+
+* Initializes the full Express app lifecycle.
+* Ensures middleware, routes, and error handling are wired up for realistic testing.
+
+🔁 Worker Activation
+```typescript
+beforeEach(async () => {
+  await runEventDispatcherWorker();
+});
+```
+
+* Runs the `runEventDispatcherWorker()` before each test.
+* This spins up all registered consumer event listeners — including `sendReceiverConsumerEventSubscriberListener`.
+
+📌 Without this step, the consumer won’t be listening when the producer dispatches the event.
+
+
+📤 Producer API Call
+```typescript
+const requestDto = new SenderReceiverRequestDto();
+requestDto.fullName = 'kishor naik';
+requestDto.email = 'kn@example.com';
+
+const response = await request(app)
+  .post('/api/v1/send-receiver')
+  .send(requestDto)
+  .set('Accept', 'application/json');
+```
+
+* Constructs a valid request DTO matching the producer contract.
+* Sends a POST request to /api/v1/send-receiver, which triggers the producer service to dispatch the event.
+
+✅ Assertion and Logging
+```typescript
+if (response.status !== 200) {
+  console.error('Response:', JSON.stringify(response.body, null, 2));
+  setTimeout(() => { process.exit(0); }, 5000);
+  expect(true).toBe(false);
+}
+
+setTimeout(() => { process.exit(0); }, 5000);
+expect(response.status).toBe(200);
+```
+
+* Asserts that the response status is 200 OK.
+* Logs the response if the test fails, and exits after a delay to allow async event processing.
+
+📌 Once the producer publishes the event, the consumer subscriber (already activated by the worker) will automatically receive and process the message.
+
+
+##### ✅ Summary
+This test validates the end-to-end SendReceiver flow:
+* Producer publishes an event via REST API
+* Consumer receives and processes the event via in-memory dispatcher
+* The system behaves as expected in a modular, decoupled architecture
+
+***
+
+
+
