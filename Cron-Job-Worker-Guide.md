@@ -27,3 +27,59 @@ npm run dev:cron
   * Periodic sync with external services
 
 
+## 🧪 Sample Example
+In this example, a cron job is configured to run periodically using the `cron` npm package. When triggered, it initiates a batch service that processes a predefined list of `DemoRecord` items.
+
+### 🔄 Execution Flow
+* The cron job runs on a fixed schedule (e.g., every minute, hourly, daily).
+* It invokes a batch service responsible for handling multiple records.
+* The batch service processes all records in parallel for performance and scalability.
+* For each record:
+  * A processing service is called to handle the individual item.
+  * The current implementation logs the record’s content for demonstration.
+
+### Code Structure
+```markdown
+src/modules/
+  ├── cronJon.Worker.Module.ts
+  └── demo/
+      ├── demo.Module.ts
+      └── apps/
+          └── features/
+              └── v1/
+                  └── runJob/
+                      ├── index.ts
+                      ├── job/
+                      │   └── index.ts
+                      └── service/
+                          ├── batch/
+                          │   └── index.ts
+                          └── process/
+                              └── index.ts
+```
+
+📦 Module Breakdown
+* `demo.Module.ts`	
+Registers the cron job feature for orchestration and modular bootstrapping.
+* `runJob/index.ts` 	
+Entry point for the cron job feature — exports job logic for registration.
+* `job/index.ts`	
+Defines the actual cron schedule and triggers the batch service.
+* `service/batch/index.ts`	
+Orchestrates parallel processing of multiple `DemoRecord` items.
+* `service/process/index.ts`	
+Handles individual record processing — currently logs each record’s content.
+
+### 🧵 Cron Job Worker Bootstrap : (cronJob.Worker.Module.ts)
+This file serves as the entry point for spinning up all registered cron jobs in a dedicated process, separate from the API runtime.
+#### 📦 Purpose
+* Centralizes the registration of all domain-specific cron job modules.
+* Ensures each job is initialized and scheduled when the cron worker starts.
+* Keeps the cron job lifecycle isolated from API services for better scalability and fault tolerance.
+#### 🧠 Why It Matters
+* ✅ Enables modular registration of jobs from different domains (e.g., demo, billing, analytics).
+* ✅ Ensures that scheduled tasks run independently — without impacting API performance or request handling.
+* ✅ Supports clean deployment via Docker, using `npm run build` and dedicated cron job Dockerfiles.
+
+📌 This file is the backbone of your scheduled task infrastructure — ensuring all jobs are orchestrated reliably in a separate runtime.
+
