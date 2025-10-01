@@ -26,6 +26,7 @@ npm run dev:cron
   * Scheduled cleanup of stale data
   * Periodic sync with external services
 
+***
 
 ## 🧪 Sample Example
 In this example, a cron job is configured to run periodically using the `cron` npm package. When triggered, it initiates a batch service that processes a predefined list of `DemoRecord` items.
@@ -293,9 +294,9 @@ export class RunBatchService implements IRunBatchService {
 * Wraps execution in `ExceptionsWrapper.tryCatchResultAsync()` for safe error handling.
 * Logs both success and error outcomes for each record using the `logger`.
 
-🔧 Modes Supported by executeBatchArrayAsync
-*parallel`: Runs multiple items concurrently — ideal for performance.
-`sequential`: Processes items one-by-one — useful for ordered or rate-limited tasks.
+🔧 Modes Supported by `executeBatchArrayAsync`
+* `parallel`: Runs multiple items concurrently — ideal for performance.
+* `sequential`: Processes items one-by-one — useful for ordered or rate-limited tasks.
 
 📌 This service is triggered by the cron job and acts as the orchestrator for record-level processing — making it easy to scale, monitor, and extend.
 
@@ -351,3 +352,73 @@ export const runJob: WorkerCronJob = async () => {
 - `logger`: Logs start, completion, and error messages for observability.
 
 
+### 🚀 Cron Job Registration & Bootstrap
+
+### 📦 demo.Module.ts
+
+📁 Location:
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_cron_job/src/modules/demo/apps/features/v1/runJob/index.ts#L1
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_cron_job/src/modules/demo/demo.Module.ts
+
+```typescript
+import { WorkerCronJob } from '@kishornaik/utils';
+import { runJob } from './apps/features/v1/runJob';
+
+export const demoCronJobModules: WorkerCronJob[] = [runJob];
+```
+
+* Registers the `runJob` scheduler as part of the demo domain.
+* Exports it as a `WorkerCronJob[]` array for modular inclusion.
+
+### 🧵 cronJob.Worker.Module.ts
+
+📁 Location:
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_cron_job/src/modules/cronJon.Worker.Module.ts
+
+```typescript
+import { WorkerCronJob } from '@kishornaik/utils';
+import { demoCronJobModules } from './demo/demo.Module';
+
+const cronJobWorkerModules: WorkerCronJob[] = [...demoCronJobModules];
+
+export { cronJobWorkerModules };
+```
+
+* Central bootstrap file for all cron jobs across domains.
+* Aggregates and exports all registered jobs for execution in a dedicated process.
+
+### 🧪 Run Locally
+To start the cron job worker:
+```bash
+npm run dev:cron
+```
+
+This command spins up the cron job runtime independently of the API service.
+
+### 🧠 Key Notes
+* All domain-specific cron jobs are registered in their respective modules and aggregated here.
+* This worker runs in a separate process — ensuring isolation from API traffic and lifecycle.
+* Ideal for scheduled tasks like:
+  * Outbox pattern
+  * Background syncs
+  * Periodic cleanup
+
+📌 This completes the full lifecycle of your cron job architecture — from modular registration to isolated execution.
+
+***
+
+## 📁 Full Example Reference
+For anyone referencing this guide, the complete working implementation of the Cron Job Worker architecture — including modular job registration, batch orchestration, and process isolation — is available here: 
+
+🔗 [tsoa_cron_job – Full Example Repository](https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/tree/main/tsoa_cron_job)
+
+This repo demonstrates:
+* ✅ Decoupled cron job execution using the `cron` npm package
+* ✅ Modular service design with `@kishornaik/utils` wrappers
+* ✅ Parallel batch processing with error/success aggregation
+* ✅ Dedicated Dockerfiles for dev and prod cron job deployment
+* ✅ Clean separation between API services and background workers
+
+📌 Ideal for implementing outbox patterns, scheduled syncs, and scalable background jobs in a production-grade Express.js + TSOA setup.
