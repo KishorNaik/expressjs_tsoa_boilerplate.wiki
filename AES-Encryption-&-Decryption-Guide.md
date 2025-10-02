@@ -31,7 +31,7 @@ Instead of relying on a single static `ENCRYPTION_KEY`, you should implement use
 * 🧠 During request decryption and response encryption:
   * Retrieve the user's AES key based on their identifier or token.
   * Pass that key into the `handleAsync({ data, key })` method of your AES wrappers.
-*🛡️ This ensures that:
+* 🛡️ This ensures that:
   * Data is isolated per user
   * Compromise of one key doesn’t affect others
   * You can rotate keys individually without downtime
