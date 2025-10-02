@@ -104,3 +104,52 @@ export class CreateUserResponseDto {
 // #endregion
 
 ```
+### ⚙️Service
+
+#### 🔓 Decrypt Request Service:
+
+##### 📁 Location:
+```bash
+src/modules/users/apps/features/v1/createUser/service/decryptRequest/index.ts
+```
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_aes_encryption/src/modules/users/apps/features/v1/createUser/service/decryptRequest/index.ts
+
+##### 🎯 Purpose:
+This service is responsible for decrypting the incoming AES-encrypted request body and transforming it into a raw `CreateUserRequestDto` object. It does not perform validation — that step is handled separately in the validation service.
+
+##### 🧩 Code:
+```typescript
+import { AesDecryptWrapper, sealed, Service } from '@kishornaik/utils';
+import { CreateUserRequestDto } from '../../contract';
+
+// #region Service
+@sealed
+@Service()
+export class CreateUserDecryptRequestService extends AesDecryptWrapper<CreateUserRequestDto> {
+	public constructor() {
+		super();
+	}
+}
+// #endregion
+
+```
+
+
+###### 🧠 How It Works
+* `AesDecryptWrapper<T>`:
+  * A generic base class that accepts a Request DTO type — here, `CreateUserRequestDto`.
+  * Decrypts the AES-encrypted string and parses it into the DTO shape.
+  * Does not validate the DTO — it simply transforms the encrypted payload into a usable object.
+* Inheritance:
+  * `CreateUserDecryptRequestService` extends `AesDecryptWrapper<CreateUserRequestDto>`, binding the decryption logic to the specific DTO.
+* handleAsync() Method:
+  * Signature:
+  ```typescript
+   handleAsync({ data: string; key: string }): Promise<Result<CreateUserRequestDto, ResultError>>
+   ```
+    * `data`: AES-encrypted string received in the request body.
+    * `key`: AES secret key used for decryption.
+    * Returns a parsed (but unvalidated) `CreateUserRequestDto` object wrapped in a `Result`.
+
+📌 This service is the first step in the secure request flow — decrypting the payload before it’s passed to the validation layer.
