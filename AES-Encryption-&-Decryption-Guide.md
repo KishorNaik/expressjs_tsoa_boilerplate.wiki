@@ -20,7 +20,7 @@ This guide outlines how to securely decrypt incoming request bodies, validate th
 
 ***
 
-## ⚙️ Setup:  Configuration
+## ⚙️ Setup: `.env` Configuration
 ```.env
 # AES (Default Fallback Key)
 ENCRYPTION_KEY=RWw5ejc0Wzjq0i0T2ZTZhcYu44fQI5M6
