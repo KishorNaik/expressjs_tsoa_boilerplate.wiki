@@ -51,19 +51,12 @@ src/modules/users/
 ```
 
 📦 Module Breakdown
-* `contract/`
-Defines the DTO schema for decrypted payload validation.
-* `endpoint/`
-TSOA endpoint that receives encrypted input and returns encrypted output.
-* `service/decryptRequest/`
-Uses `AesDecryptWrapper` to decrypt the incoming request body.
-* `service/validation/`
-Validates the decrypted payload using `DtoValidation`.
-* `service/encryptResponse/`
-Uses `AesEncryptWrapper` to encrypt the final response before sending.
-* `tests/integrations/`
-Contains integration tests to verify the full decrypt → validate → encrypt flow.
-`users.Module.ts`
-Currently empty — no workers are registered here yet.
+* `contract/`: Defines the DTO schema for decrypted payload validation.
+* `endpoint/`: TSOA endpoint that receives encrypted input and returns encrypted output.
+* `service/decryptRequest/`: Uses `AesDecryptWrapper` to decrypt the incoming request body.
+* `service/validation/`: Validates the decrypted payload using `DtoValidation`.
+* `service/encryptResponse/`: Uses `AesEncryptWrapper` to encrypt the final response before sending.
+* `tests/integrations/`: Contains integration tests to verify the full decrypt → validate → encrypt flow.
+* `users.Module.ts`: Currently empty — no workers are registered here yet.
 
 📌 This structure ensures clean separation of concerns, modular encryption logic, and testable flows for secure API operations.
