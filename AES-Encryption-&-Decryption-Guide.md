@@ -134,8 +134,6 @@ export class CreateUserDecryptRequestService extends AesDecryptWrapper<CreateUse
 // #endregion
 
 ```
-
-
 ###### 🧠 How It Works
 * `AesDecryptWrapper<T>`:
   * A generic base class that accepts a Request DTO type — here, `CreateUserRequestDto`.
@@ -153,3 +151,48 @@ export class CreateUserDecryptRequestService extends AesDecryptWrapper<CreateUse
     * Returns a parsed (but unvalidated) `CreateUserRequestDto` object wrapped in a `Result`.
 
 📌 This service is the first step in the secure request flow — decrypting the payload before it’s passed to the validation layer.
+
+#### ✅ Validation Service
+##### 📁 Location:
+```bash
+src/modules/users/apps/features/v1/createUser/service/validation/index.ts
+```
+👉 https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_aes_encryption/src/modules/users/apps/features/v1/createUser/service/validation/index.ts
+
+##### 🎯 Purpose:
+This service is responsible for validating the decrypted DTO object against its schema. It ensures that the payload conforms to expected rules before any business logic or encryption is applied.
+It extends the reusable `DtoValidation` class from `@kishornaik/utils`, which encapsulates validation logic using `class-validator`.
+
+##### 🧩 Code:
+```typescript
+import { DtoValidation, sealed, Service } from '@kishornaik/utils';
+import { CreateUserRequestDto } from '../../contract';
+
+// #Region Service
+@sealed
+@Service()
+export class CreateUserValidationService extends DtoValidation<CreateUserRequestDto> {
+	public constructor() {
+		super();
+	}
+}
+//#endregion
+
+```
+
+🧠 How It Works
+* `DtoValidation<T>`:
+  * A generic base class that accepts a DTO type — here, `CreateUserRequestDto`.
+  * Uses `class-validator` decorators to validate the DTO fields.
+* handle() Method:
+  * Signature:
+    ```typescript
+     handle({ dto, dtoClass }): Result<CreateUserRequestDto, ResultError>
+    ```
+    * `dto`: The decrypted object to validate.
+    * `dtoClass`: The DTO class used to enforce validation rules.
+    * Returns a Result:
+      * ✅ If valid, wraps the DTO in a success result.
+      * ❌ If invalid, wraps the validation errors in a ResultError.
+
+📌 This service ensures that only clean, validated data proceeds to the next step — protecting downstream logic and maintaining data integrity.
