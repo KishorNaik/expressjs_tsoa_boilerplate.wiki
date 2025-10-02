@@ -196,3 +196,52 @@ export class CreateUserValidationService extends DtoValidation<CreateUserRequest
       * ❌ If invalid, wraps the validation errors in a ResultError.
 
 📌 This service ensures that only clean, validated data proceeds to the next step — protecting downstream logic and maintaining data integrity.
+
+#### 🔐 Encrypt Response Service
+##### 📁 Location:
+```markdown
+src/modules/users/apps/features/v1/createUser/service/encryptResponse/index.ts
+```
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_aes_encryption/src/modules/users/apps/features/v1/createUser/service/encryptResponse/index.ts
+
+##### 🎯 Purpose:
+This service is responsible for encrypting the response DTO before sending it back to the client. It ensures that sensitive response data is securely transmitted using AES encryption.
+It extends the reusable `AesEncryptWrapper` from `@kishornaik/utils`, which encapsulates encryption logic and response formatting.
+
+##### 🧩 Code:
+```typescript
+import { AesEncryptWrapper, sealed, Service } from '@kishornaik/utils';
+import { CreateUserResponseDto } from '../../contract';
+
+// #region Service
+@sealed
+@Service()
+export class CreateUserEncryptResponseService extends AesEncryptWrapper<CreateUserResponseDto> {
+	public constructor() {
+		super();
+	}
+}
+// #endRegion
+
+```
+
+##### 🧠 How It Works
+* `AesEncryptWrapper<T>`:
+  * A generic base class that accepts a DTO type — here, `CreateUserResponseDto`.
+  * Handles AES encryption and wraps the result in a structured format.
+* `handleAsync()` Method:
+  * Signature:
+  ```typescript
+  handleAsync({ data, key }): Promise<Result<IAesEncryptResult, ResultError>>
+  ```
+    * `data`: The response DTO object to encrypt.
+    * `key`: The AES secret key used for encryption.
+    * Returns a Result containing:
+      * `encryptedText`: AES-encrypted string
+      * `aesResponseDto`: Metadata wrapper (`AesResponseDto`) for structured response
+
+📌 This service is the final step in the secure response flow — ensuring that only encrypted data is returned to the client.
+
+
+
