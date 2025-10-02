@@ -20,6 +20,24 @@ This guide outlines how to securely decrypt incoming request bodies, validate th
 
 ***
 
+## ⚙️ Setup:  Configuration
+```.env
+# AES (Default Fallback Key)
+ENCRYPTION_KEY=RWw5ejc0Wzjq0i0T2ZTZhcYu44fQI5M6
+```
+### 🔐 Best Practise(Per-User AES Key Strategy)
+Instead of relying on a single static `ENCRYPTION_KEY`, you should implement user-specific AES keys to enhance security and support multi-tenant encryption. Here's how:
+* 🔑 Each user should have their own AES secret key, stored securely (e.g., in a database or secrets manager).
+* 🧠 During request decryption and response encryption:
+  * Retrieve the user's AES key based on their identifier or token.
+  * Pass that key into the `handleAsync({ data, key })` method of your AES wrappers.
+*🛡️ This ensures that:
+  * Data is isolated per user
+  * Compromise of one key doesn’t affect others
+  * You can rotate keys individually without downtime
+
+📌 The .env fallback key can still be used for system-level operations, testing, or legacy support — but production flows should resolve keys dynamically per user.
+
 ## 🧪 Sample Example
 This example demonstrates how to decrypt an incoming request, validate the payload, and encrypt the response — all within a modular Express.js + TSOA setup.
 
