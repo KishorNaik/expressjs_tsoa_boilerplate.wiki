@@ -37,33 +37,33 @@ It also integrates with custom open-source NPM utilities to simplify common task
 ### 📚 Core Documentation Index
 
 #### 🚀 Bootstrap & Configuration
-##### 🧩 [Bootstrap Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Bootstrap-Guide)
+* 🧩 [Bootstrap Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Bootstrap-Guide)
 Learn how the application initializes its lifecycle, DI container, and middleware stack.
-##### ⚙️ [.Env Configuration Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Configure-Environment-Variables-Guide)
+* ⚙️ [.Env Configuration Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Configure-Environment-Variables-Guide)
 Understand how to manage environment variables securely and modularly.
-##### 🧱 [Modules (Feature Implementation Guide)](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Modules-(Feature-Implementation-Guide))
+* 🧱 [Modules (Feature Implementation Guide)](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Modules-(Feature-Implementation-Guide))
 Explore the modular structure for scalable feature development.
-##### 🧪 [Testing Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Testing-Guide)
+* 🧪 [Testing Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Testing-Guide)
 Learn how to write integration and unit tests using supertest, expect, and node:test.
 
 #### 🧵 Worker Guide
-##### 🔄 [In-Process Event Dispatch Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/In-Process-Event-Dispatch-Guide)
+* 🔄 [In-Process Event Dispatch Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/In-Process-Event-Dispatch-Guide)
 Dispatch and handle domain events within the same process using a clean pub-sub pattern.
-##### ⏰ [Cron Job Worker Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Cron-Job-Worker-Guide)
+* ⏰ [Cron Job Worker Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Cron-Job-Worker-Guide)
 Schedule and manage background tasks using cron-based workers.
 
 #### 🔐 Security Guide
-##### 🛡️ [AES Encryption & Decryption Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/AES-Encryption-&-Decryption-Guide)
+* 🛡️ [AES Encryption & Decryption Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/AES-Encryption-&-Decryption-Guide)
 Implement secure request/response encryption using AES wrappers and DTO validation.
 
 #### ⚙️ General Utilities
-##### 📓 [Logger Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Logger-Guide)
+* 📓 [Logger Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Logger-Guide)
 Structured logging with trace IDs and contextual metadata.
-##### 🧼 [ExceptionWrapper Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/ExceptionWrapper-Guide)
+* 🧼 [ExceptionWrapper Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/ExceptionWrapper-Guide)
 Standardized error handling with status codes and messages.
-##### 🛡️ [GuardWrapper Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/GuardWrapper-Guide)
+* 🛡️ [GuardWrapper Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/GuardWrapper-Guide)
 Defensive programming patterns for runtime checks and guards.
-##### 🎯 [Result and ResultFactory Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Result-and-ResultFactory-Guide)
+* 🎯 [Result and ResultFactory Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Result-and-ResultFactory-Guide)
 Functional result handling for success/error flows.
-##### ✅ [Validation Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Validation-Guide)
+* ✅ [Validation Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Validation-Guide)
 DTO validation using class-validator and custom decorators.
