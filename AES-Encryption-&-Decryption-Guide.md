@@ -23,7 +23,7 @@ This guide outlines how to securely decrypt incoming request bodies, validate th
 ## ⚙️ Setup: `.env` Configuration
 ```.env
 # AES (Default Fallback Key)
-ENCRYPTION_KEY=RWw5ejc0Wzjq0i0T2ZTZhcYu44fQI5M6
+ENCRYPTION_KEY=YOUR_32_BYTE_ENCRYPTION_SECRET_KEY
 ```
 ### 🔐 Best Practise(Per-User AES Key Strategy)
 Instead of relying on a single static `ENCRYPTION_KEY`, you should implement user-specific AES keys to enhance security and support multi-tenant encryption. Here's how:
@@ -37,6 +37,27 @@ Instead of relying on a single static `ENCRYPTION_KEY`, you should implement use
   * You can rotate keys individually without downtime
 
 📌 The .env fallback key can still be used for system-level operations, testing, or legacy support — but production flows should resolve keys dynamically per user.
+
+## 🧪 Generating AES Encryption Secret Key
+To generate a secure 32-byte AES encryption key (Base64 encoded), use the following utility code:
+```typescript
+import { BufferWrapper} from '@kishornaik/utils';
+
+const encryptionKey = BufferWrapper.toString(
+  BufferWrapper.generateSecureBuffer(32),
+  'base64'
+); // 32 Byte AES Key
+
+console.log(`encryptionKey: ${encryptionKey}`);
+```
+
+### 📁 Location:
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate/blob/main/src/zone/tools/aes/index.ts#L16
+
+📌 This method ensures cryptographically secure key generation using Node.js buffers. You can use this key per user for isolated encryption, or rotate keys periodically for enhanced security.
+
+
 
 ## 🧪 Sample Example
 This example demonstrates how to decrypt an incoming request, validate the payload, and encrypt the response — all within a modular Express.js + TSOA setup.
