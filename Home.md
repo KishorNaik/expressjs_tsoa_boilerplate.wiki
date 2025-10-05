@@ -46,18 +46,17 @@ Explore the modular structure for scalable feature development.
 * 🧪 [Testing Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Testing-Guide)
 Learn how to write integration and unit tests using supertest, expect, and node:test.
 
-#### 🧵 Worker Guide
-* 🔄 [In-Process Event Dispatch Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/In-Process-Event-Dispatch-Guide)
-Dispatch and handle domain events within the same process using a clean pub-sub pattern.
-* ⏰ [Cron Job Worker Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Cron-Job-Worker-Guide)
-Schedule and manage background tasks using cron-based workers.
-
 #### 🔐 Security Guide
 * 🛡️ [AES Encryption & Decryption Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/AES-Encryption-&-Decryption-Guide)
 Implement secure request/response encryption using AES wrappers and DTO validation.
 * 🔐 [JWT Security Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Jwt-Security-Guide)
 Authenticate users and protect routes using token-based security with HS256/RS256 strategies, role-based access control, and structured claim validation.
 
+#### 🧵 Worker Guide
+* 🔄 [In-Process Event Dispatch Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/In-Process-Event-Dispatch-Guide)
+Dispatch and handle domain events within the same process using a clean pub-sub pattern.
+* ⏰ [Cron Job Worker Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Cron-Job-Worker-Guide)
+Schedule and manage background tasks using cron-based workers.
 
 #### ⚙️ General Utilities Guide
 * 📓 [Logger Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Logger-Guide)
