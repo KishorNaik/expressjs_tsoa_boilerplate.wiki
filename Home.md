@@ -34,9 +34,9 @@ It also integrates with custom open-source NPM utilities to simplify common task
 
 ***
 
-### 📚 Core Documentation Index
+### 📚 Documentation Index
 
-#### 🚀 Bootstrap & Configuration
+#### 🚀 Core: Bootstrap & Configuration Guide
 * 🧩 [Bootstrap Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Bootstrap-Guide)
 Learn how the application initializes its lifecycle, DI container, and middleware stack.
 * ⚙️ [.Env Configuration Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Configure-Environment-Variables-Guide)
