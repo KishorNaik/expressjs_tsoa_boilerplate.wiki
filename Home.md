@@ -55,6 +55,9 @@ Schedule and manage background tasks using cron-based workers.
 #### 🔐 Security Guide
 * 🛡️ [AES Encryption & Decryption Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/AES-Encryption-&-Decryption-Guide)
 Implement secure request/response encryption using AES wrappers and DTO validation.
+* 🔐 [JWT Security Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Jwt-Security-Guide)
+Authenticate users and protect routes using token-based security with HS256/RS256 strategies, role-based access control, and structured claim validation.
+
 
 #### ⚙️ General Utilities Guide
 * 📓 [Logger Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Logger-Guide)
