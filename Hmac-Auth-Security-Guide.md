@@ -22,3 +22,34 @@ Instead of relying on a single static `HMAC_SECRET_KEY`, implement user-specific
   * 🧼 Fallback .env key supports system-level flows and legacy clients
 
 📌 This strategy aligns with zero-trust principles and supports multi-tenant architectures.
+
+## 🧪 Generating HMAC Secret Key
+#### Location:
+```bash
+src/zone/tools/hmac/index.ts
+```
+👉https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_security_hmac/src/zone/tools/hmac/index.ts#L9
+
+#### 🎯 Purpose
+This utility generates a secure, base64-encoded HMAC secret key using a cryptographically strong buffer. It’s ideal for provisioning per-user keys or rotating system-level secrets.
+
+#### 🧩 Code
+To generate a secure 64-byte HMAC key (Base64 encoded), use the following utility code:
+```typescript
+import { BufferWrapper } from '@kishornaik/utils';
+
+const secret = BufferWrapper.toString(
+  BufferWrapper.generateSecureBuffer(64),
+  "base64"
+); // 64-byte HMAC key
+
+console.log('🔐 Secret Key:', secret);
+```
+#### 🧠 Highlights
+* 🔐 Uses `BufferWrapper.generateSecureBuffer(64)` to create a 64-byte cryptographic key
+* 🔄 Encodes the buffer in `base64` for safe storage and transmission
+* 📦 Can be extended to auto-store keys in a database or secrets manager
+
+📌 This utility supports your per-user HMAC strategy by generating isolated, high-entropy keys on demand.
+
+
