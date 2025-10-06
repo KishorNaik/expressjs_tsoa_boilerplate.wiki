@@ -49,8 +49,10 @@ Learn how to write integration and unit tests using supertest, expect, and node:
 #### 🔐 Security Guide
 * 🛡️ [AES Encryption & Decryption Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/AES-Encryption-&-Decryption-Guide)
 Implement secure request/response encryption using AES wrappers and DTO validation.
-* 🔐 [JWT Security Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Jwt-Security-Guide)
+* 🔐 [JWT Auth Security Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Jwt-Security-Guide)
 Authenticate users and protect routes using token-based security with HS256/RS256 strategies, role-based access control, and structured claim validation.
+* 🔐 [HMAC Auth Security Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/Hmac-Auth-Security-Guide)
+Validate request integrity using per-user HMAC signatures, timestamp-based expiry, and dynamic key resolution via client ID.
 
 #### 🧵 Worker Guide
 * 🔄 [In-Process Event Dispatch Guide](https://github.com/KishorNaik/expressjs_tsoa_boilerplate/wiki/In-Process-Event-Dispatch-Guide)
