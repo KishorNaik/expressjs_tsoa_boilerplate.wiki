@@ -165,3 +165,17 @@ const canonicalPayload = `${timestamp}:${endpoint}`;
 * 🔄 Client ID enables per-user key resolution on the server
 * 📦 Headers are minimal, secure, and easy to implement across platforms
 
+## 📁 Full Example Reference
+To explore the complete working implementation of HMAC-based authentication, dynamic key resolution, and secure request validation, refer to the full example repository:
+👉
+https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/tree/main/tsoa_security_hmac
+This includes:
+* 🔐 Per-user HMAC key strategy with secure provisioning
+* 🧪 Signature generation and canonical payload formatting
+* 🛡️ Middleware for request verification and timestamp-based expiry
+* 🧾 Integration-ready headers: `x-hmac-signature`, `x-hmac-client-id`, `x-hmac-timestamp`
+- 📓 Hook for dynamic key resolution via `getSecretKeyFromDatabaseAsync`
+
+📌 Use this as a blueprint to implement tamper-proof, multi-tenant HMAC security in your Express.js + TSOA projects.
+
+
