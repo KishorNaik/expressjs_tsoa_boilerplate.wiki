@@ -63,10 +63,43 @@ To secure any endpoint using HMAC verification, simply apply the middleware decl
 * 🔐 authenticateHmac validates the request signature using the HMAC key
 * 🧼 Ensures payload integrity and client authenticity before executing endpoint logic
 
-## 🧠 Highlights
+## 🔑 Per-User HMAC Key Strategy
+Before authenticating protected API endpoints, you must first share the HMAC secret key with the client during a successful sign-in flow. This enables per-user request signing and isolates security boundaries.
+* 🔐 Each client receives a unique HMAC key after sign-in
+* 📦 The client uses this key to generate request signatures
+* 🧾 Requests must include:
+  * x-hmac-signature
+  * x-hmac-client-id
+  * x-hmac-timestamp
+
+### 🧠 Dynamic Key Resolution
+The authenticateHmac middleware receives the x-hmac-client-id header and uses it to retrieve the correct HMAC key for verification.
+#### 📁 Location
+```bash
+src/middlewares/security/auth/hmac/index.ts
+```
+👉 https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_security_hmac/src/middlewares/security/auth/hmac/index.ts#L108
+
+#### 🔧 Function to Implement
+```typescript
+const getSecretKeyFromDatabaseAsync = async (
+	clientId: string
+): Promise<Result<string, ResultError>> => {
+  // TODO: Fetch the HMAC key from your database or secrets manager
+  // Example: SELECT hmac_key FROM clients WHERE client_id = $1
+
+  // NOTE: DO NOT USE IN THE PRODUCTION
+return ResultFactory.success(HMAC_SECRET_KEY);
+}
+```
+📌 This function is the critical hook for resolving per-user keys dynamically. You can integrate it with any persistence layer — SQL, NoSQL, Redis, Vault, etc.
+
+### 🧠 Highlights
 * 🧾 Middleware reads `x-hmac-client-id`, `x-hmac-signature` and `x-hmac-timestamp` headers
 * 🔍 Retrieves the correct HMAC key based on client ID (e.g., from DB or secrets manager)
 * 🔐 Verifies payload integrity using HMAC SHA-256
+* 🧠 Resolves keys dynamically based on x-hmac-client-id
+* ⏱️ Enforces 15-minute expiry window using x-hmac-timestamp
 * 🛡️ Rejects tampered or unauthenticated requests with `401 Unauthorized`
 * 📓 Logs all verification failures with `traceId` for observability
 
