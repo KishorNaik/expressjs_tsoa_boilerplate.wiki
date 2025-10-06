@@ -24,16 +24,16 @@ Instead of relying on a single static `HMAC_SECRET_KEY`, implement user-specific
 📌 This strategy aligns with zero-trust principles and supports multi-tenant architectures.
 
 ## 🧪 Generating HMAC Secret Key
-#### Location:
+### Location:
 ```bash
 src/zone/tools/hmac/index.ts
 ```
 👉https://github.com/KishorNaik/expressjs_tsoa_boilerplate_examples/blob/main/tsoa_security_hmac/src/zone/tools/hmac/index.ts#L9
 
-#### 🎯 Purpose
+### 🎯 Purpose
 This utility generates a secure, base64-encoded HMAC secret key using a cryptographically strong buffer. It’s ideal for provisioning per-user keys or rotating system-level secrets.
 
-#### 🧩 Code
+### 🧩 Code
 To generate a secure 64-byte HMAC key (Base64 encoded), use the following utility code:
 ```typescript
 import { BufferWrapper } from '@kishornaik/utils';
@@ -45,11 +45,30 @@ const secret = BufferWrapper.toString(
 
 console.log('🔐 Secret Key:', secret);
 ```
-#### 🧠 Highlights
+### 🧠 Highlights
 * 🔐 Uses `BufferWrapper.generateSecureBuffer(64)` to create a 64-byte cryptographic key
 * 🔄 Encodes the buffer in `base64` for safe storage and transmission
 * 📦 Can be extended to auto-store keys in a database or secrets manager
 
 📌 This utility supports your per-user HMAC strategy by generating isolated, high-entropy keys on demand.
 
+## 🔐 Authenticated HMAC Middleware
+### 🧩 Middleware Integration
+To secure any endpoint using HMAC verification, simply apply the middleware declaratively via TSOA:
+```typescript
+@Middlewares([
+  authenticateHmac
+])
+```
+* 🔐 authenticateHmac validates the request signature using the HMAC key
+* 🧼 Ensures payload integrity and client authenticity before executing endpoint logic
+
+## 🧠 Highlights
+* 🧾 Middleware reads `x-hmac-client-id`, `x-hmac-signature` and `x-hmac-timestamp` headers
+* 🔍 Retrieves the correct HMAC key based on client ID (e.g., from DB or secrets manager)
+* 🔐 Verifies payload integrity using HMAC SHA-256
+* 🛡️ Rejects tampered or unauthenticated requests with `401 Unauthorized`
+* 📓 Logs all verification failures with `traceId` for observability
+
+📌 This pattern ensures that only trusted clients with valid HMAC signatures can access protected resources.
 
