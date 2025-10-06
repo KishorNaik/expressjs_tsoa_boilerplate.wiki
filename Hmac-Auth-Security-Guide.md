@@ -72,3 +72,63 @@ To secure any endpoint using HMAC verification, simply apply the middleware decl
 
 📌 This pattern ensures that only trusted clients with valid HMAC signatures can access protected resources.
 
+## 🔐 Generating HMAC Signature (Client-Side)
+### 🎯 Overview
+After a successful sign-in, the server shares a unique HMAC secret key with the client. This key is used to generate a signature for each protected request, ensuring payload integrity and client authenticity.
+
+### 🧪 Signature Generation Flow
+```typescript
+// Prepare DTO
+const requestDto = new UpdateUserRequestDto();
+requestDto.firstName = 'john';
+requestDto.lastName = 'doe';
+requestDto.email = 'john@example.com';
+requestDto.phoneNumber = '9161234567';
+
+const id = crypto.randomUUID().toString();
+const endpoint = `/api/v1/users/${id}`;
+const timestamp = Date.now().toString();
+const clientId = crypto.randomUUID().toString(); // User Unique Id
+
+// Canonical Payload Format
+const canonicalPayload = `${timestamp}:${endpoint}:${JSON.stringify(requestDto)}`;
+
+// Generate Signature
+const signatureResult = HmacWrapper.generate(canonicalPayload, HMAC_SECRET_KEY);
+if (signatureResult.isErr()) {
+  throw new Error(signatureResult.error.message);
+}
+const signature = signatureResult.value;
+```
+
+### 📦 Required Headers
+To authenticate the request, send the following headers:
+```bash
+x-hmac-signature: <signature>
+x-hmac-client-id: <clientId>
+x-hmac-timestamp: <timestamp>
+```
+
+
+### 📌 Method-Specific Payload Format
+* For POST, PUT, PATCH:
+```typescript
+const canonicalPayload = `${timestamp}:${endpoint}:${JSON.stringify(body)}`;
+```
+* For GET, DELETE:
+```typescript
+const canonicalPayload = `${timestamp}:${endpoint}`;
+```
+
+
+### ⏱️ Expiry Strategy
+* HMAC signatures expire after 15 minutes from the timestamp
+* Server validates timestamp freshness to prevent replay attacks
+
+### 🧠 Highlights
+* 🔐 Signature is generated using HmacWrapper.generate(payload, secretKey)
+* 🧾 Canonical payload ensures consistent hashing across clients
+* 🛡️ Timestamp-based expiry adds temporal protection
+* 🔄 Client ID enables per-user key resolution on the server
+* 📦 Headers are minimal, secure, and easy to implement across platforms
+
